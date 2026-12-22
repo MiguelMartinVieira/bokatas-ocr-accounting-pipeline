@@ -1,104 +1,46 @@
-# Bokatas — OCR Accounting Pipeline
+# Bokatas receipts
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue?style=flat-square)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[Asociación Bokatas](https://bokatas.org) hands out sandwiches and company to people living on the street. Volunteers in each chapter buy the food, and every receipt has to end up in a spreadsheet, line by line, under one of nine budget categories.
 
-An automated accounting pipeline built for [Asociación Bokatas](https://bokatas.org), an NGO that organizes weekly food distribution rounds for people experiencing homelessness in Madrid, Valencia, and Zaragoza.
+I volunteer there and built this to do the typing. Gemini reads the photo, a schema checks the shape of the answer, plain code checks whether it makes sense, and the result is an Excel workbook. The first version read the 1,241 receipts the chapters had stored in Drive: 7,550 lines.
 
-**The problem:** Volunteers buy groceries at Mercadona, Carrefour, Dia, local bakeries — then someone has to manually type every receipt into a spreadsheet, classify each item into the right budget category, and produce audit-ready reports for grant justification. That's ~200 hours/year of tedious admin work.
+This repo is a cleaned-up version of that code. The original also downloads from Drive and writes to the NGO's Google Sheet. No real receipt is included.
 
-**The solution:** This pipeline takes photos of receipts (including crumpled thermal paper and iPhone HEIC files), runs them through Gemini Vision for OCR, validates the output with strict Pydantic schemas, and classifies every line item into one of 9 official budget categories. Output is an audit-ready Excel workbook with per-city breakdowns.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    Drive["Google Drive (receipt photos)"] --> Orch["Batch Orchestrator (MIME detection)"]
-    
-    subgraph Extraction ["AI Extraction"]
-        Model["Gemini Vision OCR"]
-        Schema["Pydantic Schema Validation"]
-        Cache["JSON Cache"]
-    end
-
-    subgraph Accounting ["Classification"]
-        Classifier["9-Category Budget Classifier"]
-        Sanitizer["Vendor Normalization"]
-    end
-
-    subgraph Output ["Persistence"]
-        Ledger["General Ledger (CSV)"]
-        Excel["Consolidated Excel Workbook"]
-        Sheets["Google Sheets Sync"]
-    end
-
-    Orch --> Model --> Schema --> Cache
-    Cache --> Classifier --> Sanitizer
-    Sanitizer --> Ledger
-    Sanitizer --> Excel
-    Sanitizer --> Sheets
-```
-
-## The 9 budget categories
-
-Every purchased item gets classified into one of these:
-
-1. **Panadería** — bread, rolls, baguettes
-2. **Embutidos** — cold cuts, ham, chorizo
-3. **Quesos** — cheese
-4. **Bebidas** — broth, gazpacho, water, juice
-5. **Tortillas** — ready-made potato omelettes
-6. **Frutas y Verduras** — fruit and vegetables
-7. **Desechables y Enseres** — napkins, gloves, foil, bags
-8. **Logística y Transporte** — van fuel, parking, transport passes
-9. **Otros** — first-aid supplies, non-recurring items
-
-## Schema validation
-
-Every extraction is validated against a strict Pydantic model, so malformed LLM output gets caught immediately:
-
-```python
-class ItemFactura(BaseModel):
-    concepto: str
-    categoria: CategoriaBokatas  # enforced enum
-    cantidad: float
-    precio_unitario: float
-    total: float
-
-class DatosFacturaBokatas(BaseModel):
-    cif_nif: Optional[str]
-    proveedor_normalizado: str
-    fecha: str
-    total_factura: float
-    items: List[ItemFactura]
-    base_imponible: float
-    cuota_iva: float
-```
-
-## Running locally
-
-You can test the pipeline without Google Cloud credentials using the included simulation:
+## Run it
 
 ```bash
 git clone https://github.com/MiguelMartinVieira/bokatas-ocr-accounting-pipeline.git
 cd bokatas-ocr-accounting-pipeline
-
-uv venv && uv pip install -r requirements.txt
-uv run python demo_simulation.py
+uv run bokatas-ocr build     # six invented readings → gastos.xlsx, no key needed
+uv run pytest
 ```
 
-For live OCR on a real receipt:
+With a [Gemini key](https://aistudio.google.com/apikey) it reads your own photos, including iPhone HEIC and PDF:
+
 ```bash
-export GEMINI_API_KEY="your-key"
-uv run python prueba_02_gemini_ocr.py path/to/receipt.jpg
+export GEMINI_API_KEY=...
+uv run --extra scan bokatas-ocr scan photos/* --site Centro
+uv run bokatas-ocr build data
 ```
 
-## Output
+## A valid answer can still be wrong
 
-The pipeline generates `Consolidado_Gastos_Nacional_Bokatas.xlsx` with:
-- **Detalle_Gastos** — row-by-row itemized purchases across all cities
-- **Resumen_Nacional_Categorias** — cross-tab of spending per category per city
+The first version trusted anything that matched the schema. A receipt dated `2020-00-00` matches. So does one whose lines do not add up to what was paid.
 
-## License
+Now a doubtful receipt is not booked. It goes to a `Revisar` sheet with the reason, for a person to look at:
 
-MIT — Built for Asociación Bokatas by [Miguel Martín Vieira](https://linkedin.com/in/miguel-mart%C3%ADn-vieira-77b35b28b).
+| Check | Why |
+|---|---|
+| Lines add up to the total | A gap of 4 to 17 % is marked `(VAT?)`: wholesale invoices list net prices, which would understate every category |
+| The date exists | Faded thermal paper produces dates like `2020-00-00` |
+| There is a receipt number | Without it, a duplicate cannot be recognised |
+| Not already booked | Same vendor, number, date and total, even if two chapters uploaded it |
+
+## Other decisions
+
+- **Results are stored by the hash of the photo.** Running a batch again, or uploading a renamed copy, costs no model call.
+- **Free-tier quotas are per model**, so [`scan.py`](src/bokatas_ocr/scan.py) moves on to the next model when one fails. One unreadable photo does not stop the batch.
+- **File types come from the bytes**, because extensions are often wrong.
+- **Amounts are added in integer cents**, and a product name that starts with `=` cannot become a formula.
+
+MIT. Built by [Miguel Martín Vieira](https://github.com/MiguelMartinVieira).

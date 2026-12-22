@@ -1,0 +1,15 @@
+{
+ "date": "2026-03-12",
+ "vendor": "Panadería Ejemplo S.L.",
+ "number": "F-17",
+ "total": 36.0,
+ "lines": [
+  {
+   "category": "Panadería",
+   "description": "Barra de pan",
+   "quantity": 60,
+   "unit_price": 0.6,
+   "amount": 36.0
+  }
+ ]
+}

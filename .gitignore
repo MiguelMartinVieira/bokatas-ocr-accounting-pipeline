@@ -11,3 +11,4 @@ facturas_descargadas/
 .pytest_cache/
 .venv/
 .DS_Store
+data/

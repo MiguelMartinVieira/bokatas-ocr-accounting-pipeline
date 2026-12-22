@@ -1,0 +1,15 @@
+{
+ "date": "2020-00-00",
+ "vendor": "Dia",
+ "number": "553",
+ "total": 5.2,
+ "lines": [
+  {
+   "category": "Bebidas",
+   "description": "Agua 8 L",
+   "quantity": 4,
+   "unit_price": 1.3,
+   "amount": 5.2
+  }
+ ]
+}

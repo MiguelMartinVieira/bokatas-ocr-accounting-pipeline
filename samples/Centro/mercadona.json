@@ -1,0 +1,43 @@
+{
+ "date": "2026-03-12",
+ "vendor": "MERCADONA, S.A.",
+ "number": "0001-01-000001",
+ "total": 44.8,
+ "lines": [
+  {
+   "category": "Panadería",
+   "description": "Barra de pan pack 5",
+   "quantity": 4,
+   "unit_price": 1.25,
+   "amount": 5.0
+  },
+  {
+   "category": "Embutidos",
+   "description": "Jamón cocido lonchas 400 g",
+   "quantity": 6,
+   "unit_price": 2.8,
+   "amount": 16.8
+  },
+  {
+   "category": "Quesos",
+   "description": "Queso gouda lonchas 300 g",
+   "quantity": 5,
+   "unit_price": 2.5,
+   "amount": 12.5
+  },
+  {
+   "category": "Bebidas",
+   "description": "Caldo de pollo 1 L",
+   "quantity": 6,
+   "unit_price": 1.15,
+   "amount": 6.9
+  },
+  {
+   "category": "Desechables y Enseres",
+   "description": "Servilletas 100 u",
+   "quantity": 3,
+   "unit_price": 1.2,
+   "amount": 3.6
+  }
+ ]
+}

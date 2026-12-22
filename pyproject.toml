@@ -1,26 +1,30 @@
 [project]
-name = "bokatas-ocr-accounting-pipeline"
-version = "0.1.0"
-description = "Multimodal AI pipeline autonomously ingesting and reconciling supplier receipts into general ledgers for NGO Asociación Bokatas"
+name = "bokatas-ocr"
+version = "0.2.0"
+description = "Receipts to a categorised ledger for the NGO Asociación Bokatas, with checks on what the model read"
 readme = "README.md"
-authors = [
-    { name = "Miguel Martín Vieira", email = "miguel.martin.vieira@gmail.com" }
-]
-license = { text = "MIT" }
+authors = [{ name = "Miguel Martín Vieira", email = "miguel.martin.vieira@gmail.com" }]
+license = "MIT"
 requires-python = ">=3.11"
-dependencies = [
-    "pydantic>=2.7.0",
-    "google-genai>=0.1.0",
-    "pandas>=2.2.0",
-    "openpyxl>=3.1.2",
-]
+dependencies = ["pydantic>=2.7", "openpyxl>=3.1.2"]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.4.0",
-]
+scan = ["google-genai>=1.0"]
+
+[project.scripts]
+bokatas-ocr = "bokatas_ocr.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bokatas_ocr"]
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

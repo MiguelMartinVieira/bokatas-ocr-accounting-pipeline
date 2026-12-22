@@ -1,0 +1,15 @@
+{
+ "date": "2026-03-12",
+ "vendor": "Mercadona",
+ "number": "0001-01-000001",
+ "total": 44.8,
+ "lines": [
+  {
+   "category": "Otros",
+   "description": "Compra",
+   "quantity": 1,
+   "unit_price": 44.8,
+   "amount": 44.8
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "date": "2026-03-13",
+ "vendor": "Makro",
+ "number": "INV-88",
+ "total": 110.0,
+ "lines": [
+  {
+   "category": "Embutidos",
+   "description": "Pavo lonchas 1 kg",
+   "quantity": 10,
+   "unit_price": 6.0,
+   "amount": 60.0
+  },
+  {
+   "category": "Quesos",
+   "description": "Queso barra 3 kg",
+   "quantity": 2,
+   "unit_price": 20.0,
+   "amount": 40.0
+  }
+ ]
+}
